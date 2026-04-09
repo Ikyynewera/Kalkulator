@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kalkulator Sederhana</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* =============================
+       BACKGROUND LIGHTNING EFFECT
+    ============================== */
+    .bg-effects {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none; /* BIAR TOMBOL TETAP BISA DIPENCET */
+    }
+
+    .lightning {
+      position: absolute;
+      top: 0;
+      width: 10px;
+      background: linear-gradient(to bottom, rgba(255,0,0,1), rgba(255,0,0,0));
+      border-radius: 10px;
+      filter: drop-shadow(0 0 20px rgba(255,0,0,0.8));
+      opacity: 0.7;
+    }
+
+    /* Petir Tengah (sampai bawah) */
+    .lightning.center {
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100%;
+      animation: centerLightning 4s infinite;
+    }
+
+    /* Petir Kiri (setengah) */
+    .lightning.left {
+      left: 20%;
+      height: 50%;
+      animation: sideLightning 3.5s infinite;
+    }
+
+    /* Petir Kanan (setengah) */
+    .lightning.right {
+      right: 20%;
+      height: 50%;
+      animation: sideLightning 3.5s infinite;
+    }
+
+    /* Efek flicker petir tengah */
+    @keyframes centerLightning {
+      0%, 90%, 100% { opacity: 0.1; }
+      92% { opacity: 1; }
+      94% { opacity: 0.2; }
+      96% { opacity: 1; }
+      98% { opacity: 0.1; }
+    }
+
+    /* Efek flicker petir kiri kanan */
+    @keyframes sideLightning {
+      0%, 88%, 100% { opacity: 0.1; }
+      90% { opacity: 1; }
+      93% { opacity: 0.3; }
+      96% { opacity: 1; }
+      98% { opacity: 0.1; }
+    }
+
+    /* FLASH TERANG (3 detik sekali) */
+    .flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.9);
+      opacity: 0;
+      animation: flashEffect 3s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes flashEffect {
+      0%, 92%, 100% { opacity: 0; }
+      93% { opacity: 0.9; }
+      95% { opacity: 0.2; }
+      96% { opacity: 0.8; }
+      98% { opacity: 0; }
+    }
+
+    /* =============================
+       CALCULATOR
+    ============================== */
+    .calculator {
+      width: 350px;
+      background: rgba(28, 28, 28, 0.92);
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* TEXT KALKUL RAINBOW */
+    .logo-text {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      background: linear-gradient(90deg,
+        red, orange, yellow, lime, cyan, blue, violet, red);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowMove 2s linear infinite;
+      user-select: none;
+    }
+
+    @keyframes rainbowMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .display {
+      width: 100%;
+      height: 65px;
+      background: black;
+      border-radius: 10px;
+      padding: 10px;
+      box-sizing: border-box;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      overflow-x: auto;
+    }
+
+    .history {
+      background: rgba(0,0,0,0.9);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .history-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #ff9500;
+    }
+
+    .history-item {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    /* BUTTONS */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    button {
+      height: 55px;
+      border: none;
+      border-radius: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #2c2c2c;
+      color: white;
+      transition: 0.2s;
+      z-index: 5;
+      position: relative;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button:hover {
+      background: #3a3a3a;
+    }
+
+    .operator {
+      background: #ff9500;
+      color: white;
+    }
+
+    .operator:hover {
+      background: #ffaa33;
+    }
+
+    .equal {
+      background: #00c853;
+      color: white;
+      height: 120px;
+      grid-row: span 2;
+    }
+
+    .equal:hover {
+      background: #00e05c;
+    }
+
+    .clear {
+      background: #ff3b30;
+      color: white;
+    }
+
+    .clear:hover {
+      background: #ff6159;
+    }
+
+    .history-clear {
+      background: #444;
+      font-size: 14px;
+    }
+
+    .history-clear:hover {
+      background: #555;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND PETIR -->
+  <div class="bg-effects">
+    <div class="lightning left"></div>
+    <div class="lightning center"></div>
+    <div class="lightning right"></div>
+    <div class="flash"></div>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div class="calculator">
+
+    <div class="logo-text">Kalkul</div>
+
+    <div class="display" id="display">0</div>
+
+    <div class="history">
+      <div class="history-title">Riwayat</div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="buttons">
+      <button class="clear" onclick="clearAll()">C</button>
+      <button onclick="deleteOne()">DEL</button>
+      <button class="history-clear" onclick="clearHistory()">Hapus</button>
+      <button class="operator" onclick="addOperator('/')">÷</button>
+
+      <button onclick="addNumber('7')">7</button>
+      <button onclick="addNumber('8')">8</button>
+      <button onclick="addNumber('9')">9</button>
+      <button class="operator" onclick="addOperator('*')">×</button>
+
+      <button onclick="addNumber('4')">4</button>
+      <button onclick="addNumber('5')">5</button>
+      <button onclick="addNumber('6')">6</button>
+      <button class="operator" onclick="addOperator('-')">-</button>
+
+      <button onclick="addNumber('1')">1</button>
+      <button onclick="addNumber('2')">2</button>
+      <button onclick="addNumber('3')">3</button>
+      <button class="equal" onclick="calculate()">=</button>
+
+      <button class="zero" onclick="addNumber('0')">0</button>
+      <button class="operator" onclick="addOperator('+')">+</button>
+    </div>
+
+  </div>
+
+  <script>
+    let display = document.getElementById("display");
+    let historyList = document.getElementById("historyList");
+
+    let expression = "";
+    let historyData = JSON.parse(localStorage.getItem("calcHistory")) || [];
+
+    function updateDisplay() {
+      display.textContent = expression === "" ? "0" : expression;
+    }
+
+    function addNumber(num) {
+      expression += num;
+      updateDisplay();
+    }
+
+    function addOperator(op) {
+      if (expression === "") return;
+
+      let lastChar = expression[expression.length - 1];
+
+      if (lastChar === "+" || lastChar === "-" || lastChar === "*" || lastChar === "/") {
+        expression = expression.slice(0, -1) + op;
+      } else {
+        expression += op;
+      }
+
+      updateDisplay();
+    }
+
+    function clearAll() {
+      expression = "";
+      updateDisplay();
+    }
+
+    function deleteOne() {
+      expression = expression.slice(0, -1);
+      updateDisplay();
+    }
+
+    function calculate() {
+      if (expression === "") return;
+
+      let lastChar = expression[expression.length - 1];
+      if (lastChar === "+" || lastChar === "-" || lastChar === "*" || lastChar === "/") return;
+
+      try {
+        let result = eval(expression);
+
+        let record = expression
+          .replaceAll("*", "×")
+          .replaceAll("/", "÷")
+          + " = " + result;
+
+        historyData.unshift(record);
+
+        if (historyData.length > 20) {
+          historyData.pop();
+        }
+
+        localStorage.setItem("calcHistory", JSON.stringify(historyData));
+
+        expression = "" + result;
+        updateDisplay();
+        renderHistory();
+      } catch (err) {
+        expression = "";
+        display.textContent = "Error";
+      }
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = "";
+
+      if (historyData.length === 0) {
+        historyList.innerHTML = "<div class='history-item'>Belum ada riwayat</div>";
+        return;
+      }
+
+      historyData.forEach(item => {
+        let div = document.createElement("div");
+        div.className = "history-item";
+        div.textContent = item;
+        historyList.appendChild(div);
+      });
+    }
+
+    function clearHistory() {
+      historyData = [];
+      localStorage.removeItem("calcHistory");
+      renderHistory();
+    }
+
+    renderHistory();
+    updateDisplay();
+  </script>
+
+</body>
+</html>
